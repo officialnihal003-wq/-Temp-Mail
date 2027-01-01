@@ -13,6 +13,10 @@ public class MainActivity extends Activity {
     WebSettings settings = web.getSettings();
     settings.setJavaScriptEnabled(true);
     settings.setDomStorageEnabled(true);
+    // Allow the bundled local HTML page to call the HTTPS mail API.
+    settings.setAllowFileAccess(true);
+    settings.setAllowFileAccessFromFileURLs(true);
+    settings.setAllowUniversalAccessFromFileURLs(true);
     web.setWebViewClient(new WebViewClient());
     setContentView(web);
     web.loadUrl("file:///android_asset/index.html");
