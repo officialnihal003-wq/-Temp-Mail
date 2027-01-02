@@ -13,7 +13,7 @@
 .gatelink.done{border-color:#38c99b;background:#075c55}.gatecheck{width:100%;margin-top:12px;padding:15px;border:0;border-radius:14px;background:linear-gradient(135deg,#19c9c1,#078b91);color:white;font-weight:800;font-size:15px}.gatecheck:disabled{opacity:.4}
 .gatenote{font-size:11px!important;margin:13px 0 0!important;color:#9acac8!important}
 </style>
-<div id="authGate" style="position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 0%,#087f83,#032b30 72%)"><div class="gatebox"><div class="gateicon">✉</div><h1>Welcome to Temp Mail</h1><p>Continue with Google to open your private temporary inbox.</p><button class="gatecheck" id="loginBtn" onclick="googleSignIn()">Continue with Google</button><p class="gatenote" id="loginStatus">Sign in to create your temporary email address.</p></div></div>
+<div id="authGate" style="position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 0%,#087f83,#032b30 72%)"><div class="gatebox"><div class="gateicon">✉</div><h1 id="authTitle">Create your Temp Mail account</h1><p id="authSubtitle">Sign up with an email address and password to access your inbox.</p><input id="authEmail" type="email" autocomplete="email" placeholder="Email address" style="width:100%;padding:14px;margin:5px 0 10px;border-radius:12px;border:1px solid #19777b;background:#062f32;color:white;font-size:15px"><input id="authPassword" type="password" autocomplete="new-password" placeholder="Password (at least 6 characters)" style="width:100%;padding:14px;margin:5px 0 10px;border-radius:12px;border:1px solid #19777b;background:#062f32;color:white;font-size:15px"><button class="gatecheck" id="authSubmit" onclick="submitAuth()">Create account</button><button class="gatecheck" id="authSwitch" onclick="toggleAuthMode()" style="background:#10545a;margin-top:9px">Already have an account? Log in</button><p class="gatenote" id="loginStatus">Your account is for signing in to this app; it does not create a Gmail address.</p></div></div>
 <div id="followGate">
  <div class="gatebox">
   <div class="gateicon">✉</div>
@@ -31,12 +31,7 @@ function markGate(which){gateOpened[which]=true;const link=document.getElementBy
 function continueToApp(){if(gateOpened.wa&&gateOpened.yt)document.getElementById('followGate').remove()}
 </script>
 <main class="wrap" id="appMain" style="visibility:hidden">
-<section class="card" id="accountCard" style="display:none">
-  <div class="cardhead"><span>YOUR ACCOUNT</span><span class="live">OPTIONAL</span></div>
-  <div id="accountInfo" class="status">Sign in to connect your Google account.</div>
-  <button class="btn wide" id="googleSignInBtn" onclick="googleSignIn()">Continue with Google</button>
-  <button class="btn secondary wide" id="googleSignOutBtn" style="display:none;margin-top:9px" onclick="googleSignOut()">Sign out</button>
-</section>
+<section class="card" id="accountCard" style="display:none"><div class="cardhead"><span>YOUR ACCOUNT</span><span class="live">SIGNED IN</span></div><div id="accountInfo" class="status"></div><button class="btn secondary wide" onclick="appSignOut()">Sign out</button></section>
 <header class="top"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/><path d="M17.5 3.5v3M16 5h3"/></svg></div><div><div class="brand">Temp Mail</div><div class="tag">Private. Simple. Temporary.</div></div><div class="pill">FREE</div></header>
 <section class="hero"><div class="eyebrow">YOUR PRIVACY, PROTECTED</div><h1>Disposable email.<br>Zero hassle.</h1><p>Get a temporary inbox in seconds. No sign-up needed.</p></section>
 <section class="card"><div class="cardhead"><span>YOUR TEMPORARY ADDRESS</span><span class="live">● LIVE INBOX</span></div><div class="address" id="address">Creating your inbox…</div><div class="actions"><button class="btn" id="copyBtn" onclick="copyAddress()">Copy address</button><button class="btn secondary" onclick="newInbox()">＋ New address</button><button class="btn secondary wide" id="refreshBtn" onclick="newInbox()">↻ Refresh · New email</button><button class="btn wide" onclick="refreshInbox()">Check current inbox</button></div><p class="status" id="status">Connecting to mail provider…</p></section>
@@ -45,22 +40,12 @@ function continueToApp(){if(gateOpened.wa&&gateOpened.yt)document.getElementById
 <div class="foot">Made for quick, private sign-ups <span>♥</span></div></main>
 <script>
 let sid='',address='',emailTimestamp=0,seq=0,nativeSeq=0,busy=false;const pending={};const el=id=>document.getElementById(id);
-let authReady=false;
-function googleSignIn(){el('loginBtn').disabled=true;el('loginStatus').textContent='Opening Google sign-in…';NativeApi.googleSignIn()}
-function googleSignOut(){NativeApi.googleSignOut()}
-window.__googleAuthResult=raw=>{let d;try{d=JSON.parse(raw)}catch(e){return}
- el('loginBtn').disabled=false;
- if(d.success){
-   el('authGate').style.display='none';el('appMain').style.visibility='visible';
-   el('accountInfo').textContent='Signed in as '+(d.email||d.name||'Google account');
-   if(!authReady){authReady=true;newInbox();}
- }else{
-   authReady=false;el('appMain').style.visibility='hidden';el('authGate').style.display='flex';
-   el('loginStatus').textContent=d.error?('Sign-in failed: '+d.error):'Sign in to create your temporary email address.';
-   el('accountInfo').textContent='Not signed in.';
-   sid='';address='';el('address').textContent='Sign in to create an inbox';emptyInbox();
- }
-};
+let authReady=false,authMode='signup';
+function toggleAuthMode(){authMode=authMode==='signup'?'login':'signup';el('authTitle').textContent=authMode==='signup'?'Create your Temp Mail account':'Welcome back';el('authSubtitle').textContent=authMode==='signup'?'Sign up with an email address and password to access your inbox.':'Log in with your Temp Mail account.';el('authSubmit').textContent=authMode==='signup'?'Create account':'Log in';el('authSwitch').textContent=authMode==='signup'?'Already have an account? Log in':'New here? Create account';el('authPassword').autocomplete=authMode==='signup'?'new-password':'current-password';el('loginStatus').textContent='';}
+function submitAuth(){const email=el('authEmail').value.trim(),password=el('authPassword').value;if(!email||!password){el('loginStatus').textContent='Enter your email and password.';return}if(authMode==='signup'&&password.length<6){el('loginStatus').textContent='Password must be at least 6 characters.';return}el('authSubmit').disabled=true;el('loginStatus').textContent=authMode==='signup'?'Creating account…':'Logging in…';if(authMode==='signup')NativeApi.createAccount(email,password);else NativeApi.emailLogin(email,password);}
+function appSignOut(){NativeApi.emailSignOut()}
+window.__emailAuthResult=raw=>{let d;try{d=JSON.parse(raw)}catch(e){return}el('authSubmit').disabled=false;if(d.success){el('authGate').style.display='none';el('appMain').style.visibility='visible';el('accountCard').style.display='block';el('accountInfo').textContent='Signed in as '+(d.email||'account');if(!authReady){authReady=true;newInbox();}}else{authReady=false;el('appMain').style.visibility='hidden';el('authGate').style.display='flex';el('loginStatus').textContent=d.error||'Authentication failed.';sid='';address='';el('address').textContent='Sign in to create an inbox';emptyInbox();}};
+
 
 window.__nativeResponse=(id,code,raw)=>{const p=pending[id];if(!p)return;delete pending[id];if(code<200||code>=300){p.reject(Error('Provider HTTP '+code));return}try{const data=JSON.parse(raw);if(data.error)throw Error(data.error);p.resolve(data)}catch(e){p.reject(e)}};
 function api(fn,params={}){return new Promise((resolve,reject)=>{const id=String(++nativeSeq);pending[id]={resolve,reject};const q=new URLSearchParams({f:fn,lang:'en',agent:'TempMailAndroid/1.0',...params}).toString();NativeApi.request(q,id)})}
@@ -71,5 +56,5 @@ async function newInbox(){if(busy)return;setBusy(true);try{sid='';address='';seq
 async function refreshInbox(){if(!sid){status('Create an address first.');return}if(busy)return;setBusy(true);try{status('Checking for incoming messages…');const data=await api('check_email',{sid_token:sid,seq:String(seq)});if(data.sid_token)sid=data.sid_token;const items=data.list||[];emptyInbox();if(items.length){el('messages').innerHTML='';el('count').textContent=items.length+' message'+(items.length===1?'':'s');for(const m of items){seq=Math.max(seq,Number(m.mail_id)||0);const div=document.createElement('div');div.className='mail';const s=document.createElement('div');s.className='subject';s.textContent=m.mail_subject||'(No subject)';const from=document.createElement('div');from.className='muted';from.textContent=m.mail_from||'Unknown sender';const excerpt=document.createElement('div');excerpt.className='muted';excerpt.textContent=m.mail_excerpt||'';div.append(s,from,excerpt);div.onclick=()=>openMail(m.mail_id);el('messages').append(div)}}status(items.length+' message(s) found · tap a message to read it')}catch(e){status('Inbox check failed: '+e.message)}finally{setBusy(false)}}
 async function openMail(id){try{const m=await api('fetch_email',{sid_token:sid,email_id:String(id)});if(m.sid_token)sid=m.sid_token;el('subject').textContent=m.mail_subject||'(No subject)';el('sender').textContent=m.mail_from||'Unknown sender';el('content').textContent=m.mail_body||m.mail_text||m.mail_excerpt||'No readable message body.';el('reader').hidden=false}catch(e){status('Could not open message: '+e.message)}}
 async function copyAddress(){if(!address)return;try{await navigator.clipboard.writeText(address);status('Email address copied to clipboard.')}catch(e){status('Clipboard unavailable — select the address to copy it.')}}
-NativeApi.getAuthState();
+NativeApi.getEmailAuthState();
 </script></body></html>
