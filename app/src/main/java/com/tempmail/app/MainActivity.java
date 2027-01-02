@@ -138,7 +138,21 @@ public class MainActivity extends Activity {
     });
   }
 
-  private void sendCurrentUser() {
+  private void createEmailAccount(String email, String password) {
+    firebaseAuth.createUserWithEmailAndPassword(email, password).addOnCompleteListener(this, task -> {
+      if (task.isSuccessful()) sendAuthResult(true, firebaseAuth.getCurrentUser().getEmail(), null, null);
+      else sendAuthResult(false, null, null, task.getException() == null ? "Account creation failed." : task.getException().getMessage());
+    });
+  }
+
+  private void loginEmailAccount(String email, String password) {
+    firebaseAuth.signInWithEmailAndPassword(email, password).addOnCompleteListener(this, task -> {
+      if (task.isSuccessful()) sendAuthResult(true, firebaseAuth.getCurrentUser().getEmail(), null, null);
+      else sendAuthResult(false, null, null, task.getException() == null ? "Login failed." : task.getException().getMessage());
+    });
+  }
+
+  private void authReadyReset() { sendAuthResult(false, null, null, null); }\n\n  private void sendCurrentUser() {
     FirebaseUser user = firebaseAuth.getCurrentUser();
     sendAuthResult(user != null,
         user == null ? null : user.getEmail(),
