@@ -58,7 +58,7 @@ public class MainActivity extends Activity {
           if (in != null) { byte[] b = new byte[4096]; int n; while ((n = in.read(b)) != -1) out.write(b, 0, n); }
           response = out.toString("UTF-8"); c.disconnect();
         } catch (Exception e) {
-          response = "{\\"error\\":" + org.json.JSONObject.quote(e.getMessage() == null ? "Network error" : e.getMessage()) + "}";
+          response = "{\"error\":" + org.json.JSONObject.quote(e.getMessage() == null ? "Network error" : e.getMessage()) + "}";
         }
         final int status = code; final String result = response;
         runOnUiThread(() -> web.evaluateJavascript("window.__nativeResponse(" + org.json.JSONObject.quote(id) + "," + status + "," + org.json.JSONObject.quote(result) + ")", null));
