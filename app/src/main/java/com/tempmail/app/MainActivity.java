@@ -13,8 +13,10 @@ import java.util.concurrent.*;
 public class MainActivity extends Activity {
   private WebView web;
   private final ExecutorService executor = Executors.newSingleThreadExecutor();
+  private final CookieManager cookieManager = new CookieManager(null, CookiePolicy.ACCEPT_ALL);
   @Override public void onCreate(Bundle state) {
     super.onCreate(state);
+    CookieHandler.setDefault(cookieManager);
     web = new WebView(this);
     WebSettings s = web.getSettings();
     s.setJavaScriptEnabled(true);
@@ -25,18 +27,15 @@ public class MainActivity extends Activity {
     web.loadUrl("file:///android_asset/index.html");
   }
   private class ApiBridge {
-    @JavascriptInterface public void request(String path, String method, String body, String id) {
+    @JavascriptInterface public void request(String query, String id) {
       executor.execute(() -> {
         int code = 0; String response;
         try {
-          URL url = new URL("https://api.mail.tm" + path);
+          URL url = new URL("https://api.guerrillamail.com/ajax.php?" + query);
           HttpURLConnection c = (HttpURLConnection) url.openConnection();
-          c.setRequestMethod(method); c.setConnectTimeout(15000); c.setReadTimeout(20000);
+          c.setRequestMethod("GET"); c.setConnectTimeout(20000); c.setReadTimeout(25000);
           c.setRequestProperty("Accept", "application/json");
-          if (body != null && !body.isEmpty()) {
-            c.setDoOutput(true); c.setRequestProperty("Content-Type", "application/json");
-            try(OutputStream o=c.getOutputStream()){o.write(body.getBytes(StandardCharsets.UTF_8));}
-          }
+          c.setRequestProperty("User-Agent", "TempMailAndroid/1.0");
           code=c.getResponseCode();
           InputStream in = code >= 200 && code < 400 ? c.getInputStream() : c.getErrorStream();
           ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -44,10 +43,7 @@ public class MainActivity extends Activity {
           response=out.toString("UTF-8"); c.disconnect();
         } catch(Exception e) { response="{\"error\":"+org.json.JSONObject.quote(e.getMessage()==null?"Network error":e.getMessage())+"}"; }
         final int status=code; final String result=response;
-        runOnUiThread(() -> {
-          String js="window.__nativeResponse("+org.json.JSONObject.quote(id)+","+status+","+org.json.JSONObject.quote(result)+")";
-          web.evaluateJavascript(js,null);
-        });
+        runOnUiThread(() -> web.evaluateJavascript("window.__nativeResponse("+org.json.JSONObject.quote(id)+","+status+","+org.json.JSONObject.quote(result)+")",null));
       });
     }
   }
