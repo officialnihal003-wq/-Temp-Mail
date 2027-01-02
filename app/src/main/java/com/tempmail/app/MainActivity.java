@@ -133,7 +133,7 @@ public class MainActivity extends Activity {
     } catch (org.json.JSONException ignored) { }
     final String json = data.toString();
     runOnUiThread(() -> {
-      if (web != null) web.evaluateJavascript("window.__googleAuthResult && window.__googleAuthResult(" +
+      if (web != null) web.evaluateJavascript("window.__emailAuthResult && window.__emailAuthResult(" +
           org.json.JSONObject.quote(json) + ")", null);
     });
   }
