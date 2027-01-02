@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "567628398466",
+    "project_id": "temp-mail-73516",
+    "storage_bucket": "temp-mail-73516.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:567628398466:android:f843b888587367f5d7199b",
+        "android_client_info": {
+          "package_name": "com.tempmail.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDR6zSwZ9kdgnWb5GiBSGb8Gz_sBXKLGNk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
