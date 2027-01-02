@@ -12,7 +12,20 @@
           "package_name": "com.tempmail.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "567628398466-j13k4hb2j0vbb50g259sb4idgs4ovsrd.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.tempmail.app",
+            "certificate_hash": "0074c706c0d1e7230946ab7d731a669859847628"
+          }
+        },
+        {
+          "client_id": "567628398466-mscvv4u3021uvsmh6a4kvt3dti97nc67.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDR6zSwZ9kdgnWb5GiBSGb8Gz_sBXKLGNk"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "567628398466-mscvv4u3021uvsmh6a4kvt3dti97nc67.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
