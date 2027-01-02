@@ -117,6 +117,9 @@ public class MainActivity extends Activity {
                   task.getException() == null ? "Firebase sign-in failed." : task.getException().getMessage());
             }
           });
+    } catch (Exception e) {
+      sendAuthResult(false, null, null, e.getMessage());
+    }
   }
 
   private void sendAuthResult(boolean success, String email, String name, String error) {
