@@ -29,6 +29,9 @@ public class MainActivity extends Activity {
   private class ApiBridge {
     @JavascriptInterface public void request(String query, String id) {
       executor.execute(() -> {
+        if (query.startsWith("f=get_email_address")) {
+          cookieManager.getCookieStore().removeAll();
+        }
         int code = 0; String response;
         try {
           URL url = new URL("https://api.guerrillamail.com/ajax.php?" + query);
