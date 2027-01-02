@@ -152,7 +152,9 @@ public class MainActivity extends Activity {
     });
   }
 
-  private void authReadyReset() { sendAuthResult(false, null, null, null); }\n\n  private void sendCurrentUser() {
+  private void authReadyReset() { sendAuthResult(false, null, null, null); }
+
+  private void sendCurrentUser() {
     FirebaseUser user = firebaseAuth.getCurrentUser();
     sendAuthResult(user != null,
         user == null ? null : user.getEmail(),
